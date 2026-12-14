@@ -80,10 +80,19 @@ describe('json-to-csv service', () => {
         { a: 'hello "world"', b: 2 },
       ];
 
-      expect(convertArrayToCsv({ array })).toMatchInlineSnapshot(`
-        "a,b
-        hello \\\\\\"world\\\\\\",2"
-      `);
+      expect(convertArrayToCsv({ array })).toBe('a,b\n"hello ""world""",2');
+    });
+
+    it('quotes header names without changing the keys used to read each row', () => {
+      const array = [{ 'last, first': 'Doe, Jane', 'say "hi"': 2 }];
+
+      expect(convertArrayToCsv({ array })).toBe('"last, first","say ""hi"""\n"Doe, Jane",2');
+    });
+
+    it('preserves embedded line breaks in headers and values', () => {
+      const array = [{ 'line\nbreak': 'one\r\ntwo', 'b': 'three\rfour' }];
+
+      expect(convertArrayToCsv({ array })).toBe('"line\nbreak",b\n"one\r\ntwo","three\rfour"');
     });
   });
 });
